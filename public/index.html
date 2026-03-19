@@ -9,388 +9,586 @@
 <style>
   :root {
     --bg: #0a0a0a;
-    --card: #1a1a1a;
-    --card-alt: #111;
-    --accent: #00d4aa;
-    --accent-dim: rgba(0,212,170,0.15);
-    --red: #ff4757;
-    --red-dim: rgba(255,71,87,0.15);
-    --yellow: #ffa502;
+    --card: #111111;
+    --card2: #161616;
+    --border: #1e1e1e;
+    --green: #00d4aa;
+    --green-dim: rgba(0,212,170,0.12);
+    --green-glow: rgba(0,212,170,0.25);
+    --red: #ff4d6d;
+    --red-dim: rgba(255,77,109,0.12);
     --text: #f0f0f0;
-    --text-dim: #888;
-    --border: #2a2a2a;
+    --muted: #666;
+    --muted2: #444;
     --radius: 16px;
+    --radius-sm: 10px;
   }
-  * { margin:0; padding:0; box-sizing:border-box; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
     background: var(--bg);
     color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
     min-height: 100vh;
-    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+    padding-bottom: env(safe-area-inset-bottom, 20px);
     -webkit-font-smoothing: antialiased;
   }
-  .container { max-width: 480px; margin: 0 auto; padding-bottom: 40px; }
 
-  /* Header */
+  /* ── Header ── */
   .header {
-    padding: 24px 0 8px;
-    text-align: center;
-  }
-  .header h1 {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-  }
-  .header h1 span { color: var(--accent); }
-  .header .date {
-    font-size: 13px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
-  .header .refresh {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 2px;
-    opacity: 0.6;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 16px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
   }
 
-  /* Section titles */
+  .header-left h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .header-left h1 span { color: var(--green); }
+
+  .header-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0.2px;
+  }
+
+  .refresh-btn {
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+
+  .refresh-btn:active { opacity: 0.7; transform: scale(0.97); }
+  .refresh-btn.loading { opacity: 0.5; pointer-events: none; }
+
+  /* ── Layout ── */
+  .content { padding: 20px 16px; max-width: 520px; margin: 0 auto; }
+
+  /* ── Section Headers ── */
   .section-title {
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--text-dim);
+    color: var(--muted);
     margin: 28px 0 12px;
-    padding-left: 4px;
   }
 
-  /* KPI Cards */
+  /* ── KPI Cards Grid ── */
   .kpi-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 10px;
   }
+
   .kpi-card {
     background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px 16px;
     border: 1px solid var(--border);
-    transition: transform 0.2s;
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s;
   }
-  .kpi-card:active { transform: scale(0.97); }
-  .kpi-card .label {
-    font-size: 11px;
-    font-weight: 500;
+
+  .kpi-card:active { transform: scale(0.98); }
+
+  .kpi-card.accent {
+    background: var(--green-dim);
+    border-color: rgba(0,212,170,0.3);
+  }
+
+  .kpi-card.accent::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--green);
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-dim);
+    color: var(--muted);
     margin-bottom: 8px;
   }
-  .kpi-card .value {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -1px;
-    line-height: 1.1;
-  }
-  .kpi-card .sub {
-    font-size: 12px;
-    color: var(--text-dim);
-    margin-top: 4px;
-  }
-  .kpi-card.accent .value { color: var(--accent); }
-  .kpi-card.wide { grid-column: 1 / -1; }
-  .positive { color: var(--accent); }
-  .negative { color: var(--red); }
 
-  /* Book Cards */
-  .book-grid { display: grid; gap: 12px; }
-  .book-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 18px 16px;
-    border: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: transform 0.2s;
-  }
-  .book-card:active { transform: scale(0.98); }
-  .book-card .book-info { flex: 1; }
-  .book-card .book-name {
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 4px;
-  }
-  .book-card .book-meta {
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  .book-card .book-pl {
-    text-align: right;
-  }
-  .book-card .book-pl .amount {
+  .kpi-value {
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.5px;
-  }
-  .book-card .book-pl .trades {
-    font-size: 11px;
-    color: var(--text-dim);
-    margin-top: 2px;
+    line-height: 1;
+    color: var(--text);
   }
 
-  /* $1M Tracker */
+  .kpi-card.accent .kpi-value { color: var(--green); }
+
+  .kpi-value.negative { color: var(--red); }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Book Cards ── */
+  .books-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .book-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.15s;
+  }
+
+  .book-card:active { transform: scale(0.98); }
+
+  .book-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    box-shadow: 0 0 8px var(--green-glow);
+  }
+
+  .book-dot.dim { background: var(--muted2); box-shadow: none; }
+
+  .book-info { flex: 1; min-width: 0; }
+
+  .book-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .book-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .book-pl {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .book-pl-value {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .book-pl-value.positive { color: var(--green); }
+  .book-pl-value.negative { color: var(--red); }
+  .book-pl-value.zero { color: var(--muted); }
+
+  .book-pl-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* ── $1M Tracker ── */
   .tracker-card {
     background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px 16px;
     border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
   }
+
   .tracker-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 16px;
   }
-  .tracker-header .title {
-    font-size: 16px;
-    font-weight: 700;
-  }
-  .tracker-status {
+
+  .tracker-label {
     font-size: 11px;
     font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 20px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
   }
-  .tracker-status.on-track {
-    background: var(--accent-dim);
-    color: var(--accent);
+
+  .tracker-amount {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--text);
+    line-height: 1;
   }
-  .tracker-status.off-track {
+
+  .tracker-amount span { color: var(--green); }
+
+  .tracker-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .tracker-badge.on-track {
+    background: var(--green-dim);
+    color: var(--green);
+    border: 1px solid rgba(0,212,170,0.3);
+  }
+
+  .tracker-badge.off-track {
     background: var(--red-dim);
     color: var(--red);
+    border: 1px solid rgba(255,77,109,0.3);
   }
-  .progress-bar-bg {
-    width: 100%;
-    height: 12px;
-    background: #222;
-    border-radius: 6px;
+
+  .progress-bar-outer {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    margin-bottom: 12px;
     overflow: hidden;
-    margin-bottom: 16px;
-  }
-  .progress-bar-fill {
-    height: 100%;
-    border-radius: 6px;
-    background: linear-gradient(90deg, var(--accent), #00ffcc);
-    transition: width 1s ease-out;
     position: relative;
   }
+
+  .progress-bar-month {
+    position: absolute;
+    top: 0; bottom: 0;
+    background: rgba(255,255,255,0.08);
+    border-right: 1px dashed var(--muted2);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--green);
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    min-width: 0;
+  }
+
+  .progress-bar-fill.negative {
+    background: var(--red);
+  }
+
   .tracker-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-  }
-  .tracker-stat .label {
-    font-size: 11px;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 4px;
-  }
-  .tracker-stat .value {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
+    margin-top: 14px;
   }
 
-  /* Weekly Chart */
-  .chart-card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px 16px;
-    border: 1px solid var(--border);
+  .tracker-stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
-  .chart-title {
+
+  .tracker-stat-value {
     font-size: 14px;
     font-weight: 600;
-    margin-bottom: 16px;
+    color: var(--text);
   }
+
+  .tracker-stat-value.green { color: var(--green); }
+  .tracker-stat-value.red { color: var(--red); }
+
+  /* ── Weekly Bar Chart ── */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px 14px;
+  }
+
   .chart-bars {
     display: flex;
     align-items: flex-end;
-    gap: 8px;
-    height: 120px;
-    padding-bottom: 24px;
-    position: relative;
+    gap: 6px;
+    height: 80px;
+    margin-top: 12px;
   }
-  .chart-bar-wrap {
+
+  .chart-col {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     height: 100%;
     justify-content: flex-end;
-  }
-  .chart-bar {
-    width: 100%;
-    border-radius: 6px 6px 2px 2px;
-    background: var(--accent);
-    min-height: 2px;
-    transition: height 0.8s ease-out;
-    position: relative;
-  }
-  .chart-bar.negative-bar {
-    background: var(--red);
-    border-radius: 2px 2px 6px 6px;
-  }
-  .chart-bar-value {
-    font-size: 9px;
-    font-weight: 600;
-    color: var(--text-dim);
-    margin-bottom: 4px;
-    white-space: nowrap;
-  }
-  .chart-bar-label {
-    font-size: 10px;
-    color: var(--text-dim);
-    margin-top: 6px;
-    font-weight: 500;
-  }
-  .chart-bar-wrap.today .chart-bar-label {
-    color: var(--accent);
-    font-weight: 700;
+    gap: 6px;
   }
 
-  /* Bestday */
+  .chart-bar-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    flex: 1;
+  }
+
+  .chart-bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    min-height: 3px;
+    transition: height 0.5s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+
+  .chart-bar.positive { background: var(--green); }
+  .chart-bar.negative { background: var(--red); border-radius: 0 0 4px 4px; }
+  .chart-bar.zero { background: var(--muted2); min-height: 2px; }
+
+  .chart-day {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .chart-day.today { color: var(--green); font-weight: 700; }
+
+  .chart-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px 0;
+    width: 100%;
+  }
+
+  /* ── Bestday Section ── */
   .bestday-card {
     background: var(--card);
-    border-radius: var(--radius);
-    padding: 20px 16px;
     border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
   }
+
   .bestday-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 16px;
   }
-  .bestday-header .title {
+
+  .bestday-logo {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .bestday-title {
+    font-size: 15px;
     font-weight: 700;
+    color: var(--text);
   }
-  .bestday-header .badge {
-    font-size: 10px;
-    padding: 3px 8px;
-    border-radius: 12px;
-    background: rgba(255,165,2,0.15);
-    color: var(--yellow);
-    font-weight: 600;
+
+  .bestday-subtitle {
+    font-size: 11px;
+    color: var(--muted);
   }
+
   .bestday-grid {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
+    gap: 10px;
   }
-  .bestday-stat .label {
-    font-size: 10px;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 4px;
+
+  .bestday-stat {
+    background: var(--card2);
+    border-radius: var(--radius-sm);
+    padding: 12px 10px;
+    text-align: center;
   }
-  .bestday-stat .value {
+
+  .bestday-stat-value {
     font-size: 18px;
     font-weight: 700;
-    letter-spacing: -0.5px;
+    color: #a855f7;
+    letter-spacing: -0.3px;
   }
 
-  /* Skeleton loading */
-  .skeleton {
-    animation: pulse 1.5s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+  .bestday-stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
 
-  /* Pull to refresh hint */
-  .pull-hint {
+  /* ── Footer ── */
+  .footer {
     text-align: center;
+    padding: 24px 20px;
+    color: var(--muted2);
     font-size: 11px;
-    color: var(--text-dim);
-    opacity: 0.4;
-    padding: 20px 0 8px;
+  }
+
+  /* ── Loading state ── */
+  .skeleton {
+    background: linear-gradient(90deg, var(--border) 25%, var(--card2) 50%, var(--border) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 6px;
+    color: transparent !important;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .spin {
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── Error banner ── */
+  .error-banner {
+    background: var(--red-dim);
+    border: 1px solid rgba(255,77,109,0.3);
+    color: var(--red);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .error-banner.visible { display: block; }
+
+  @media (min-width: 480px) {
+    .content { padding: 24px 20px; }
+    .kpi-value { font-size: 24px; }
+    .tracker-amount { font-size: 32px; }
   }
 </style>
 </head>
 <body>
-<div class="container">
-  <!-- Header -->
-  <div class="header">
-    <h1><span>Mighty</span> Trading</h1>
-    <div class="date" id="headerDate">—</div>
-    <div class="refresh" id="headerRefresh">Loading...</div>
+
+<header class="header">
+  <div class="header-left">
+    <h1>Mighty <span>Trading</span></h1>
+    <div class="header-meta" id="headerMeta">Loading…</div>
   </div>
+  <button class="refresh-btn" id="refreshBtn" onclick="loadData()">
+    ↻ Refresh
+  </button>
+</header>
+
+<div class="content">
+  <div class="error-banner" id="errorBanner"></div>
 
   <!-- KPI Cards -->
-  <div class="section-title">Overview</div>
+  <div class="section-title">MTD Performance</div>
   <div class="kpi-grid">
     <div class="kpi-card accent">
-      <div class="label">MTD P&L</div>
-      <div class="value" id="kpiMtdPl">—</div>
-      <div class="sub" id="kpiMtdSub"></div>
+      <div class="kpi-label">Total P&L</div>
+      <div class="kpi-value" id="kpiPL">—</div>
+      <div class="kpi-sub" id="kpiPLSub">Month to date</div>
     </div>
     <div class="kpi-card">
-      <div class="label">Trade Count</div>
-      <div class="value" id="kpiTrades">—</div>
-      <div class="sub" id="kpiTradesSub"></div>
+      <div class="kpi-label">Trades</div>
+      <div class="kpi-value" id="kpiTrades">—</div>
+      <div class="kpi-sub">This month</div>
     </div>
     <div class="kpi-card">
-      <div class="label">Avg Margin</div>
-      <div class="value" id="kpiMargin">—</div>
-      <div class="sub">Spread %</div>
+      <div class="kpi-label">Avg Margin</div>
+      <div class="kpi-value" id="kpiMargin">—</div>
+      <div class="kpi-sub">% spread</div>
     </div>
     <div class="kpi-card">
-      <div class="label">YTD P&L</div>
-      <div class="value" id="kpiYtdPl">—</div>
-      <div class="sub" id="kpiYtdSub"></div>
+      <div class="kpi-label">Bestday MRR</div>
+      <div class="kpi-value" id="kpiMRR">—</div>
+      <div class="kpi-sub" id="kpiMRRSub">Monthly recurring</div>
     </div>
   </div>
 
-  <!-- Book Cards -->
-  <div class="section-title">Books</div>
-  <div class="book-grid" id="bookGrid"></div>
+  <!-- Book Breakdown -->
+  <div class="section-title">Book Breakdown</div>
+  <div class="books-list" id="booksList">
+    <div class="book-card"><div class="book-dot dim"></div><div class="book-info"><div class="book-name skeleton">Loading book data</div><div class="book-meta skeleton" style="width:60%;margin-top:4px">—</div></div></div>
+  </div>
 
   <!-- $1M Tracker -->
-  <div class="section-title">$1M Tracker</div>
+  <div class="section-title">$1M Annual Tracker</div>
   <div class="tracker-card">
     <div class="tracker-header">
-      <div class="title">Annual Target</div>
-      <div class="tracker-status" id="trackerStatus">—</div>
+      <div>
+        <div class="tracker-label">Monthly Target</div>
+        <div class="tracker-amount"><span id="trackerMTD">—</span> <span style="color:var(--muted);font-size:16px;font-weight:500">/ $83K</span></div>
+      </div>
+      <div class="tracker-badge" id="trackerBadge">—</div>
     </div>
-    <div class="progress-bar-bg">
+    <div class="progress-bar-outer">
+      <div class="progress-bar-month" id="monthProgressLine"></div>
       <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
     </div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:-6px;margin-bottom:2px;">
+      <span>$0</span>
+      <span id="progressPct">0%</span>
+      <span>$83K</span>
+    </div>
     <div class="tracker-stats">
-      <div class="tracker-stat">
-        <div class="label">Run Rate/mo</div>
-        <div class="value" id="trackerRunRate">—</div>
+      <div>
+        <div class="tracker-stat-label">Run Rate (mo)</div>
+        <div class="tracker-stat-value" id="runRate">—</div>
       </div>
-      <div class="tracker-stat">
-        <div class="label">Projected Annual</div>
-        <div class="value" id="trackerProjected">—</div>
+      <div>
+        <div class="tracker-stat-label">Projected Annual</div>
+        <div class="tracker-stat-value" id="projAnnual">—</div>
       </div>
-      <div class="tracker-stat">
-        <div class="label">Gap to Monthly</div>
-        <div class="value" id="trackerGap">—</div>
+      <div>
+        <div class="tracker-stat-label">Gap to Target</div>
+        <div class="tracker-stat-value red" id="gapTarget">—</div>
       </div>
-      <div class="tracker-stat">
-        <div class="label">Month Progress</div>
-        <div class="value" id="trackerMonthPct">—</div>
+      <div>
+        <div class="tracker-stat-label">YTD P&L</div>
+        <div class="tracker-stat-value green" id="ytdPL">—</div>
       </div>
     </div>
   </div>
@@ -398,184 +596,245 @@
   <!-- Weekly Trend -->
   <div class="section-title">This Week</div>
   <div class="chart-card">
-    <div class="chart-title">Daily P&L</div>
-    <div class="chart-bars" id="chartBars"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;font-weight:600;color:var(--text);">Daily P&L</div>
+      <div style="font-size:11px;color:var(--muted);" id="weekLabel">—</div>
+    </div>
+    <div class="chart-bars" id="chartBars">
+      <div class="chart-empty">Loading…</div>
+    </div>
   </div>
 
   <!-- Bestday -->
   <div class="section-title">Bestday</div>
   <div class="bestday-card">
     <div class="bestday-header">
-      <div class="title">📱 Bestday App</div>
-      <div class="badge">Consumer</div>
+      <div class="bestday-logo">✦</div>
+      <div>
+        <div class="bestday-title">Bestday App</div>
+        <div class="bestday-subtitle">Habit tracking · iOS</div>
+      </div>
     </div>
     <div class="bestday-grid">
       <div class="bestday-stat">
-        <div class="label">MRR</div>
-        <div class="value" id="bdMrr">—</div>
+        <div class="bestday-stat-value" id="bdMRR">—</div>
+        <div class="bestday-stat-label">MRR</div>
       </div>
       <div class="bestday-stat">
-        <div class="label">Subscribers</div>
-        <div class="value" id="bdSubs">—</div>
+        <div class="bestday-stat-value" id="bdUsers">—</div>
+        <div class="bestday-stat-label">Active Users</div>
       </div>
       <div class="bestday-stat">
-        <div class="label">ARR</div>
-        <div class="value" id="bdArr">—</div>
+        <div class="bestday-stat-value" id="bdARR">—</div>
+        <div class="bestday-stat-label">ARR Proj.</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+      <div class="bestday-stat">
+        <div class="bestday-stat-value" id="bdSubs">—</div>
+        <div class="bestday-stat-label">Paid Subs</div>
       </div>
       <div class="bestday-stat">
-        <div class="label">Active Users</div>
-        <div class="value" id="bdUsers">—</div>
-      </div>
-      <div class="bestday-stat">
-        <div class="label">Trials</div>
-        <div class="value" id="bdTrials">—</div>
-      </div>
-      <div class="bestday-stat">
-        <div class="label">New (28d)</div>
-        <div class="value" id="bdNew">—</div>
+        <div class="bestday-stat-value" id="bdRev28">—</div>
+        <div class="bestday-stat-label">Rev 28d</div>
       </div>
     </div>
   </div>
 
-  <div class="pull-hint">Pull to refresh • Data updates on deploy</div>
+  <div class="footer">Mighty Trading Dashboard · <span id="footerDate">—</span></div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
-const fmt = (n, d=0) => {
-  if (Math.abs(n) >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
-  if (Math.abs(n) >= 1000) return '$' + (n/1000).toFixed(d > 0 ? d : 1) + 'k';
-  return '$' + n.toFixed(d);
-};
-const fmtFull = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
-const plClass = n => n >= 0 ? 'positive' : 'negative';
-const plSign = n => n >= 0 ? '+' : '';
-
-function formatDate(iso) {
-  const d = new Date(iso + 'T00:00:00');
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+// ── Formatters ──
+function fmt$(n, compact) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  const abs = Math.abs(n);
+  let s;
+  if (compact) {
+    if (abs >= 1e6) s = (n / 1e6).toFixed(2) + 'M';
+    else if (abs >= 1e3) s = (n / 1e3).toFixed(1) + 'K';
+    else s = n.toFixed(0);
+    return (n < 0 ? '-$' : '$') + s;
+  }
+  s = abs.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return (n < 0 ? '-$' : '$') + s;
 }
 
-function timeAgo(iso) {
-  const d = new Date(iso);
-  const diff = Date.now() - d.getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return mins + 'm ago';
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return hrs + 'h ago';
-  return Math.floor(hrs/24) + 'd ago';
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-async function load() {
+function fmtPct(n) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return n.toFixed(2) + '%';
+}
+
+function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+// ── Render ──
+function render(data) {
+  // Header
+  const genDate = new Date(data.generated_at);
+  document.getElementById('headerMeta').textContent =
+    fmtDate(data.date) + ' · Updated ' +
+    genDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('footerDate').textContent = fmtDate(data.date);
+
+  // KPIs
+  const kpis = data.kpis;
+  const plEl = document.getElementById('kpiPL');
+  plEl.textContent = fmt$(kpis.total_mtd_pl, true);
+  if (kpis.total_mtd_pl < 0) plEl.classList.add('negative');
+  document.getElementById('kpiPLSub').textContent = 'YTD: ' + fmt$(kpis.total_ytd_pl, true);
+  document.getElementById('kpiTrades').textContent = kpis.mtd_trade_count;
+  document.getElementById('kpiMargin').textContent = fmtPct(kpis.avg_margin_pct);
+  document.getElementById('kpiMRR').textContent = fmt$(data.bestday.mrr);
+  document.getElementById('kpiMRRSub').textContent = data.bestday.active_users + ' active users';
+
+  // Books
+  const bookColors = {
+    'AnM/RWD': '#00d4aa',
+    'AnM/UL': '#00b4d8',
+    'Mighty': '#7c3aed',
+    'AnM/SendBuddy': '#f59e0b',
+  };
+  const booksList = document.getElementById('booksList');
+  booksList.innerHTML = '';
+  data.books.forEach(book => {
+    const isPos = book.mtd_pl >= 0;
+    const hasData = book.mtd_trade_count > 0;
+    const color = bookColors[book.name] || '#00d4aa';
+    const div = document.createElement('div');
+    div.className = 'book-card';
+    div.innerHTML = `
+      <div class="book-dot" style="background:${hasData ? color : 'var(--muted2)'};box-shadow:${hasData ? '0 0 8px ' + color + '44' : 'none'}"></div>
+      <div class="book-info">
+        <div class="book-name">${book.name}</div>
+        <div class="book-meta">${book.mtd_trade_count} trade${book.mtd_trade_count !== 1 ? 's' : ''} MTD · Last: ${fmtDate(book.last_trade_date)}</div>
+      </div>
+      <div class="book-pl">
+        <div class="book-pl-value ${hasData ? (isPos ? 'positive' : 'negative') : 'zero'}">${hasData ? fmt$(book.mtd_pl, true) : '—'}</div>
+        <div class="book-pl-label">MTD P&L</div>
+      </div>
+    `;
+    booksList.appendChild(div);
+  });
+
+  // $1M Tracker
+  const t = data.million_tracker;
+  const trackerMTD = document.getElementById('trackerMTD');
+  trackerMTD.textContent = fmt$(t.mtd_pl, true);
+  if (t.mtd_pl < 0) trackerMTD.style.color = 'var(--red)';
+  else trackerMTD.style.color = 'var(--green)';
+
+  const badge = document.getElementById('trackerBadge');
+  badge.textContent = t.on_track ? '✓ On Track' : '✗ Off Track';
+  badge.className = 'tracker-badge ' + (t.on_track ? 'on-track' : 'off-track');
+
+  const pct = clamp(t.current_month_pct, 0, 100);
+  const bar = document.getElementById('progressBar');
+  bar.style.width = pct + '%';
+  bar.className = 'progress-bar-fill' + (t.mtd_pl < 0 ? ' negative' : '');
+
+  // Month progress line (how far through the month we are)
+  document.getElementById('monthProgressLine').style.left = t.month_progress_pct + '%';
+  document.getElementById('monthProgressLine').style.width = '0';
+
+  document.getElementById('progressPct').textContent = t.current_month_pct.toFixed(0) + '% of monthly target';
+
+  document.getElementById('runRate').textContent = fmt$(t.monthly_run_rate, true);
+  document.getElementById('runRate').className = 'tracker-stat-value ' + (t.monthly_run_rate >= 0 ? 'green' : 'red');
+
+  document.getElementById('projAnnual').textContent = fmt$(t.projected_annual, true);
+  document.getElementById('projAnnual').className = 'tracker-stat-value ' + (t.projected_annual >= 500000 ? 'green' : '');
+
+  const gap = t.gap_to_monthly;
+  document.getElementById('gapTarget').textContent = fmt$(gap, true);
+  document.getElementById('gapTarget').className = 'tracker-stat-value ' + (gap <= 0 ? 'green' : 'red');
+
+  const ytdEl = document.getElementById('ytdPL');
+  ytdEl.textContent = fmt$(t.ytd_pl, true);
+  ytdEl.className = 'tracker-stat-value ' + (t.ytd_pl >= 0 ? 'green' : 'red');
+
+  // Weekly Chart
+  renderChart(data.weekly_trend);
+
+  // Bestday
+  const bd = data.bestday;
+  document.getElementById('bdMRR').textContent = fmt$(bd.mrr);
+  document.getElementById('bdUsers').textContent = bd.active_users || '—';
+  document.getElementById('bdARR').textContent = fmt$(bd.arr_projection, true);
+  document.getElementById('bdSubs').textContent = bd.active_subscriptions || '—';
+  document.getElementById('bdRev28').textContent = fmt$(bd.revenue_28d);
+}
+
+function renderChart(weekly) {
+  const today = new Date().toISOString().split('T')[0];
+  const container = document.getElementById('chartBars');
+
+  // Find max abs PL for scaling
+  const values = weekly.map(d => d.pl);
+  const maxAbs = Math.max(...values.map(Math.abs), 1);
+
+  // Build week label
+  const monday = weekly[0] ? fmtDate(weekly[0].date) : '';
+  const sunday = weekly[6] ? fmtDate(weekly[6].date) : '';
+  document.getElementById('weekLabel').textContent = monday + ' – ' + sunday;
+
+  const hasAnyData = values.some(v => v !== 0);
+
+  container.innerHTML = '';
+
+  weekly.forEach(d => {
+    const isToday = d.date === today;
+    const barHeightPct = hasAnyData ? clamp((Math.abs(d.pl) / maxAbs) * 100, 3, 100) : 3;
+    const isPos = d.pl >= 0;
+    const isEmpty = d.pl === 0;
+
+    const col = document.createElement('div');
+    col.className = 'chart-col';
+
+    const barClass = isEmpty ? 'zero' : (isPos ? 'positive' : 'negative');
+
+    col.innerHTML = `
+      <div class="chart-bar-wrap">
+        <div class="chart-bar ${barClass}" style="height:${isEmpty ? '2px' : barHeightPct + '%'};"></div>
+      </div>
+      <div class="chart-day${isToday ? ' today' : ''}">${d.day}</div>
+    `;
+
+    container.appendChild(col);
+  });
+}
+
+// ── Load ──
+async function loadData() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="spin">↻</span> Loading';
+
+  const errBanner = document.getElementById('errorBanner');
+  errBanner.classList.remove('visible');
+
   try {
-    const res = await fetch('./data.json?' + Date.now());
-    const d = await res.json();
-
-    // Header
-    $('headerDate').textContent = formatDate(d.date);
-    $('headerRefresh').textContent = 'Updated ' + timeAgo(d.generated_at);
-
-    // KPIs
-    const mtd = d.kpis.total_mtd_pl;
-    $('kpiMtdPl').textContent = fmtFull(mtd);
-    $('kpiMtdPl').className = 'value ' + plClass(mtd);
-    $('kpiMtdSub').textContent = 'March 2026';
-
-    $('kpiTrades').textContent = d.kpis.mtd_trade_count;
-    $('kpiTradesSub').textContent = 'MTD across ' + d.books.length + ' books';
-
-    $('kpiMargin').textContent = d.kpis.avg_margin_pct.toFixed(2) + '%';
-
-    const ytd = d.kpis.total_ytd_pl;
-    $('kpiYtdPl').textContent = fmtFull(ytd);
-    $('kpiYtdPl').className = 'value ' + plClass(ytd);
-    $('kpiYtdSub').textContent = '2026 year to date';
-
-    // Books
-    const bookGrid = $('bookGrid');
-    bookGrid.innerHTML = '';
-    d.books.forEach(b => {
-      const card = document.createElement('div');
-      card.className = 'book-card';
-      const lastDate = b.last_trade_date ? new Date(b.last_trade_date + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric',month:'short'}) : '—';
-      card.innerHTML = `
-        <div class="book-info">
-          <div class="book-name">${b.name}</div>
-          <div class="book-meta">Last: ${lastDate} · YTD: ${fmt(b.ytd_pl)}</div>
-        </div>
-        <div class="book-pl">
-          <div class="amount ${plClass(b.mtd_pl)}">${plSign(b.mtd_pl)}${fmtFull(b.mtd_pl)}</div>
-          <div class="trades">${b.mtd_trade_count} trades · ${b.avg_margin.toFixed(2)}%</div>
-        </div>
-      `;
-      bookGrid.appendChild(card);
-    });
-
-    // $1M Tracker
-    const t = d.million_tracker;
-    const status = $('trackerStatus');
-    status.textContent = t.on_track ? '✓ On Track' : '⚠ Off Track';
-    status.className = 'tracker-status ' + (t.on_track ? 'on-track' : 'off-track');
-
-    const pct = Math.min((t.ytd_pl / t.annual_target) * 100, 100);
-    setTimeout(() => { $('progressBar').style.width = pct.toFixed(1) + '%'; }, 100);
-
-    $('trackerRunRate').textContent = fmt(t.monthly_run_rate);
-    $('trackerRunRate').className = 'value ' + (t.monthly_run_rate >= 83333 ? 'positive' : 'negative');
-    $('trackerProjected').textContent = fmt(t.projected_annual);
-    $('trackerProjected').className = 'value ' + (t.projected_annual >= 1000000 ? 'positive' : 'negative');
-    $('trackerGap').textContent = t.gap_to_monthly > 0 ? fmt(t.gap_to_monthly) : '✓ Hit';
-    $('trackerGap').className = 'value ' + (t.gap_to_monthly <= 0 ? 'positive' : '');
-    $('trackerMonthPct').textContent = t.month_progress_pct.toFixed(0) + '%';
-
-    // Weekly Chart
-    const chart = $('chartBars');
-    chart.innerHTML = '';
-    const weekData = d.weekly_trend;
-    const maxPl = Math.max(...weekData.map(w => Math.abs(w.pl)), 1);
-    const todayStr = d.date;
-
-    weekData.forEach(w => {
-      const wrap = document.createElement('div');
-      wrap.className = 'chart-bar-wrap' + (w.date === todayStr ? ' today' : '');
-
-      const valEl = document.createElement('div');
-      valEl.className = 'chart-bar-value';
-      valEl.textContent = w.pl !== 0 ? fmt(w.pl) : '—';
-
-      const bar = document.createElement('div');
-      const h = Math.max((Math.abs(w.pl) / maxPl) * 80, 2);
-      bar.className = 'chart-bar' + (w.pl < 0 ? ' negative-bar' : '');
-      bar.style.height = '0px';
-      setTimeout(() => { bar.style.height = h + 'px'; }, 200);
-
-      const label = document.createElement('div');
-      label.className = 'chart-bar-label';
-      label.textContent = w.day;
-
-      wrap.appendChild(valEl);
-      wrap.appendChild(bar);
-      wrap.appendChild(label);
-      chart.appendChild(wrap);
-    });
-
-    // Bestday
-    const bd = d.bestday;
-    $('bdMrr').textContent = '$' + bd.mrr;
-    $('bdSubs').textContent = bd.active_subscriptions;
-    $('bdArr').textContent = '$' + bd.arr_projection;
-    $('bdUsers').textContent = bd.active_users;
-    $('bdTrials').textContent = bd.active_trials;
-    $('bdNew').textContent = bd.new_customers_28d;
-
-  } catch(e) {
-    console.error('Failed to load data:', e);
-    $('headerRefresh').textContent = 'Error loading data';
+    const res = await fetch('data.json?t=' + Date.now());
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    render(data);
+  } catch (e) {
+    errBanner.textContent = '⚠ Failed to load data: ' + e.message;
+    errBanner.classList.add('visible');
+  } finally {
+    btn.classList.remove('loading');
+    btn.innerHTML = '↻ Refresh';
   }
 }
 
-load();
+// Auto-refresh every 5 minutes
+loadData();
+setInterval(loadData, 5 * 60 * 1000);
 </script>
 </body>
 </html>
