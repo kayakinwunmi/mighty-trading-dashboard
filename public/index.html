@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mighty Trading</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card: #1a1a1a;
+    --card-alt: #111;
+    --accent: #00d4aa;
+    --accent-dim: rgba(0,212,170,0.15);
+    --red: #ff4757;
+    --red-dim: rgba(255,71,87,0.15);
+    --yellow: #ffa502;
+    --text: #f0f0f0;
+    --text-dim: #888;
+    --border: #2a2a2a;
+    --radius: 16px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 480px; margin: 0 auto; padding-bottom: 40px; }
+
+  /* Header */
+  .header {
+    padding: 24px 0 8px;
+    text-align: center;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header .date {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .header .refresh {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    opacity: 0.6;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin: 28px 0 12px;
+    padding-left: 4px;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    border: 1px solid var(--border);
+    transition: transform 0.2s;
+  }
+  .kpi-card:active { transform: scale(0.97); }
+  .kpi-card .label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+  .kpi-card .value {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .kpi-card .sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .kpi-card.accent .value { color: var(--accent); }
+  .kpi-card.wide { grid-column: 1 / -1; }
+  .positive { color: var(--accent); }
+  .negative { color: var(--red); }
+
+  /* Book Cards */
+  .book-grid { display: grid; gap: 12px; }
+  .book-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s;
+  }
+  .book-card:active { transform: scale(0.98); }
+  .book-card .book-info { flex: 1; }
+  .book-card .book-name {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .book-card .book-meta {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .book-card .book-pl {
+    text-align: right;
+  }
+  .book-card .book-pl .amount {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .book-card .book-pl .trades {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* $1M Tracker */
+  .tracker-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    border: 1px solid var(--border);
+  }
+  .tracker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .tracker-header .title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .tracker-status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tracker-status.on-track {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+  .tracker-status.off-track {
+    background: var(--red-dim);
+    color: var(--red);
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 12px;
+    background: #222;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--accent), #00ffcc);
+    transition: width 1s ease-out;
+    position: relative;
+  }
+  .tracker-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .tracker-stat .label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .tracker-stat .value {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  /* Weekly Chart */
+  .chart-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    border: 1px solid var(--border);
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+    padding-bottom: 24px;
+    position: relative;
+  }
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .chart-bar {
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    background: var(--accent);
+    min-height: 2px;
+    transition: height 0.8s ease-out;
+    position: relative;
+  }
+  .chart-bar.negative-bar {
+    background: var(--red);
+    border-radius: 2px 2px 6px 6px;
+  }
+  .chart-bar-value {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .chart-bar-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .chart-bar-wrap.today .chart-bar-label {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Bestday */
+  .bestday-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    border: 1px solid var(--border);
+  }
+  .bestday-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .bestday-header .title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .bestday-header .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: rgba(255,165,2,0.15);
+    color: var(--yellow);
+    font-weight: 600;
+  }
+  .bestday-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .bestday-stat .label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .bestday-stat .value {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  /* Skeleton loading */
+  .skeleton {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Pull to refresh hint */
+  .pull-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-dim);
+    opacity: 0.4;
+    padding: 20px 0 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1><span>Mighty</span> Trading</h1>
+    <div class="date" id="headerDate">—</div>
+    <div class="refresh" id="headerRefresh">Loading...</div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="section-title">Overview</div>
+  <div class="kpi-grid">
+    <div class="kpi-card accent">
+      <div class="label">MTD P&L</div>
+      <div class="value" id="kpiMtdPl">—</div>
+      <div class="sub" id="kpiMtdSub"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Trade Count</div>
+      <div class="value" id="kpiTrades">—</div>
+      <div class="sub" id="kpiTradesSub"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">Avg Margin</div>
+      <div class="value" id="kpiMargin">—</div>
+      <div class="sub">Spread %</div>
+    </div>
+    <div class="kpi-card">
+      <div class="label">YTD P&L</div>
+      <div class="value" id="kpiYtdPl">—</div>
+      <div class="sub" id="kpiYtdSub"></div>
+    </div>
+  </div>
+
+  <!-- Book Cards -->
+  <div class="section-title">Books</div>
+  <div class="book-grid" id="bookGrid"></div>
+
+  <!-- $1M Tracker -->
+  <div class="section-title">$1M Tracker</div>
+  <div class="tracker-card">
+    <div class="tracker-header">
+      <div class="title">Annual Target</div>
+      <div class="tracker-status" id="trackerStatus">—</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="tracker-stats">
+      <div class="tracker-stat">
+        <div class="label">Run Rate/mo</div>
+        <div class="value" id="trackerRunRate">—</div>
+      </div>
+      <div class="tracker-stat">
+        <div class="label">Projected Annual</div>
+        <div class="value" id="trackerProjected">—</div>
+      </div>
+      <div class="tracker-stat">
+        <div class="label">Gap to Monthly</div>
+        <div class="value" id="trackerGap">—</div>
+      </div>
+      <div class="tracker-stat">
+        <div class="label">Month Progress</div>
+        <div class="value" id="trackerMonthPct">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Trend -->
+  <div class="section-title">This Week</div>
+  <div class="chart-card">
+    <div class="chart-title">Daily P&L</div>
+    <div class="chart-bars" id="chartBars"></div>
+  </div>
+
+  <!-- Bestday -->
+  <div class="section-title">Bestday</div>
+  <div class="bestday-card">
+    <div class="bestday-header">
+      <div class="title">📱 Bestday App</div>
+      <div class="badge">Consumer</div>
+    </div>
+    <div class="bestday-grid">
+      <div class="bestday-stat">
+        <div class="label">MRR</div>
+        <div class="value" id="bdMrr">—</div>
+      </div>
+      <div class="bestday-stat">
+        <div class="label">Subscribers</div>
+        <div class="value" id="bdSubs">—</div>
+      </div>
+      <div class="bestday-stat">
+        <div class="label">ARR</div>
+        <div class="value" id="bdArr">—</div>
+      </div>
+      <div class="bestday-stat">
+        <div class="label">Active Users</div>
+        <div class="value" id="bdUsers">—</div>
+      </div>
+      <div class="bestday-stat">
+        <div class="label">Trials</div>
+        <div class="value" id="bdTrials">—</div>
+      </div>
+      <div class="bestday-stat">
+        <div class="label">New (28d)</div>
+        <div class="value" id="bdNew">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pull-hint">Pull to refresh • Data updates on deploy</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n, d=0) => {
+  if (Math.abs(n) >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (Math.abs(n) >= 1000) return '$' + (n/1000).toFixed(d > 0 ? d : 1) + 'k';
+  return '$' + n.toFixed(d);
+};
+const fmtFull = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:0});
+const plClass = n => n >= 0 ? 'positive' : 'negative';
+const plSign = n => n >= 0 ? '+' : '';
+
+function formatDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function timeAgo(iso) {
+  const d = new Date(iso);
+  const diff = Date.now() - d.getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  return Math.floor(hrs/24) + 'd ago';
+}
+
+async function load() {
+  try {
+    const res = await fetch('./data.json?' + Date.now());
+    const d = await res.json();
+
+    // Header
+    $('headerDate').textContent = formatDate(d.date);
+    $('headerRefresh').textContent = 'Updated ' + timeAgo(d.generated_at);
+
+    // KPIs
+    const mtd = d.kpis.total_mtd_pl;
+    $('kpiMtdPl').textContent = fmtFull(mtd);
+    $('kpiMtdPl').className = 'value ' + plClass(mtd);
+    $('kpiMtdSub').textContent = 'March 2026';
+
+    $('kpiTrades').textContent = d.kpis.mtd_trade_count;
+    $('kpiTradesSub').textContent = 'MTD across ' + d.books.length + ' books';
+
+    $('kpiMargin').textContent = d.kpis.avg_margin_pct.toFixed(2) + '%';
+
+    const ytd = d.kpis.total_ytd_pl;
+    $('kpiYtdPl').textContent = fmtFull(ytd);
+    $('kpiYtdPl').className = 'value ' + plClass(ytd);
+    $('kpiYtdSub').textContent = '2026 year to date';
+
+    // Books
+    const bookGrid = $('bookGrid');
+    bookGrid.innerHTML = '';
+    d.books.forEach(b => {
+      const card = document.createElement('div');
+      card.className = 'book-card';
+      const lastDate = b.last_trade_date ? new Date(b.last_trade_date + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric',month:'short'}) : '—';
+      card.innerHTML = `
+        <div class="book-info">
+          <div class="book-name">${b.name}</div>
+          <div class="book-meta">Last: ${lastDate} · YTD: ${fmt(b.ytd_pl)}</div>
+        </div>
+        <div class="book-pl">
+          <div class="amount ${plClass(b.mtd_pl)}">${plSign(b.mtd_pl)}${fmtFull(b.mtd_pl)}</div>
+          <div class="trades">${b.mtd_trade_count} trades · ${b.avg_margin.toFixed(2)}%</div>
+        </div>
+      `;
+      bookGrid.appendChild(card);
+    });
+
+    // $1M Tracker
+    const t = d.million_tracker;
+    const status = $('trackerStatus');
+    status.textContent = t.on_track ? '✓ On Track' : '⚠ Off Track';
+    status.className = 'tracker-status ' + (t.on_track ? 'on-track' : 'off-track');
+
+    const pct = Math.min((t.ytd_pl / t.annual_target) * 100, 100);
+    setTimeout(() => { $('progressBar').style.width = pct.toFixed(1) + '%'; }, 100);
+
+    $('trackerRunRate').textContent = fmt(t.monthly_run_rate);
+    $('trackerRunRate').className = 'value ' + (t.monthly_run_rate >= 83333 ? 'positive' : 'negative');
+    $('trackerProjected').textContent = fmt(t.projected_annual);
+    $('trackerProjected').className = 'value ' + (t.projected_annual >= 1000000 ? 'positive' : 'negative');
+    $('trackerGap').textContent = t.gap_to_monthly > 0 ? fmt(t.gap_to_monthly) : '✓ Hit';
+    $('trackerGap').className = 'value ' + (t.gap_to_monthly <= 0 ? 'positive' : '');
+    $('trackerMonthPct').textContent = t.month_progress_pct.toFixed(0) + '%';
+
+    // Weekly Chart
+    const chart = $('chartBars');
+    chart.innerHTML = '';
+    const weekData = d.weekly_trend;
+    const maxPl = Math.max(...weekData.map(w => Math.abs(w.pl)), 1);
+    const todayStr = d.date;
+
+    weekData.forEach(w => {
+      const wrap = document.createElement('div');
+      wrap.className = 'chart-bar-wrap' + (w.date === todayStr ? ' today' : '');
+
+      const valEl = document.createElement('div');
+      valEl.className = 'chart-bar-value';
+      valEl.textContent = w.pl !== 0 ? fmt(w.pl) : '—';
+
+      const bar = document.createElement('div');
+      const h = Math.max((Math.abs(w.pl) / maxPl) * 80, 2);
+      bar.className = 'chart-bar' + (w.pl < 0 ? ' negative-bar' : '');
+      bar.style.height = '0px';
+      setTimeout(() => { bar.style.height = h + 'px'; }, 200);
+
+      const label = document.createElement('div');
+      label.className = 'chart-bar-label';
+      label.textContent = w.day;
+
+      wrap.appendChild(valEl);
+      wrap.appendChild(bar);
+      wrap.appendChild(label);
+      chart.appendChild(wrap);
+    });
+
+    // Bestday
+    const bd = d.bestday;
+    $('bdMrr').textContent = '$' + bd.mrr;
+    $('bdSubs').textContent = bd.active_subscriptions;
+    $('bdArr').textContent = '$' + bd.arr_projection;
+    $('bdUsers').textContent = bd.active_users;
+    $('bdTrials').textContent = bd.active_trials;
+    $('bdNew').textContent = bd.new_customers_28d;
+
+  } catch(e) {
+    console.error('Failed to load data:', e);
+    $('headerRefresh').textContent = 'Error loading data';
+  }
+}
+
+load();
+</script>
+</body>
+</html>
